@@ -1,0 +1,43 @@
+Return-Path: <matej.brodziansky@imatic.cz>
+From: Matej Brodziansky <matej.brodziansky@imatic.cz>
+To: mantis@imatic.cz
+Subject: [Test Project 0001234]: odpoved z mailu
+Date: Tue, 1 Sep 2026 09:25:00 +0200
+Message-ID: <calendar-forwarded@imatic.cz>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MIX42"
+
+--MIX42
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Preposielam pozvanku, pozrite sa na to.
+
+--MIX42
+Content-Type: message/rfc822
+Content-Disposition: attachment
+
+From: Niekto <niekto@example.com>
+To: matej.brodziansky@imatic.cz
+Subject: Pozvanka: porada
+MIME-Version: 1.0
+Content-Type: text/calendar; charset="utf-8"; method=REQUEST
+Content-Transfer-Encoding: 8bit
+
+BEGIN:VCALENDAR
+PRODID:-//Example//Calendar//EN
+VERSION:2.0
+METHOD:REQUEST
+BEGIN:VEVENT
+UID:crt-17-crt@mantis.example.com
+SEQUENCE:0
+DTSTAMP:20260901T072500Z
+DTSTART;VALUE=DATE:20260904
+DTEND;VALUE=DATE:20260905
+SUMMARY:CRT: 0001234 odpoved z mailu
+ORGANIZER:mailto:mantis@imatic.cz
+ATTENDEE;PARTSTAT=NEEDS-ACTION;CN="Matej Brodziansky":mailto:matej.brodziansky@imatic.cz
+END:VEVENT
+END:VCALENDAR
+
+--MIX42--

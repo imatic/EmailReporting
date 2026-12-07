@@ -38,6 +38,7 @@ class ERP_Mail_Parser
 	private $_parts = array();
 	private $_ctype = array();
 	private $_is_auto_reply = FALSE;
+	private $_is_calendar = FALSE;
 
 	private $_mb_list_encodings = array();
 	private $_mb_native_encodings = array();
@@ -364,6 +365,8 @@ class ERP_Mail_Parser
 
 		$this->parse_signed_content( $structure );
 
+		$this->_is_calendar = $this->has_calendar_part( $structure );
+
 		$this->show_memory_usage( 'Start parse structure' );
 
 		$this->parseStructure( $structure );
@@ -427,6 +430,70 @@ class ERP_Mail_Parser
 	public function is_auto_reply()
 	{
 		return( $this->_is_auto_reply );
+	}
+
+	/**
+	 * Is the email a calendar message (iTIP, RFC 6047): an invitation, the answer to
+	 * one (accepted / declined / tentative), a cancellation, a counter proposal?
+	 * Calendar clients send these on their own, nobody wrote them as an issue or a note.
+	 */
+	public function is_calendar()
+	{
+		return( $this->_is_calendar );
+	}
+
+	/**
+	 * Looks for a text/calendar part that the sending client meant as a calendar
+	 * message: one that carries a "method" parameter (text/calendar; method=REPLY),
+	 * or one that is not an attachment (the inline part clients render as the
+	 * invitation).
+	 *
+	 * An .ics file somebody attached by hand to an ordinary email is neither, so that
+	 * email is still processed. Forwarded emails (message/rfc822) are not searched: a
+	 * forward is something a person did on purpose.
+	 *
+	 * Independent of the add_attachments option, hence a walk of its own over the
+	 * MIME structure instead of a look at the collected parts.
+	 */
+	private function has_calendar_part( $p_part )
+	{
+		if ( !is_object( $p_part ) )
+		{
+			return( FALSE );
+		}
+
+		$t_primary = isset( $p_part->ctype_primary ) ? strtolower( (string) $p_part->ctype_primary ) : '';
+		$t_secondary = isset( $p_part->ctype_secondary ) ? strtolower( (string) $p_part->ctype_secondary ) : '';
+
+		if ( 'text' === $t_primary && 'calendar' === $t_secondary )
+		{
+			if ( isset( $p_part->ctype_parameters[ 'method' ] ) && trim( (string) $p_part->ctype_parameters[ 'method' ] ) !== '' )
+			{
+				return( TRUE );
+			}
+
+			$t_disposition = isset( $p_part->disposition ) ? strtolower( trim( (string) $p_part->disposition ) ) : '';
+
+			return( 'attachment' !== $t_disposition );
+		}
+
+		if ( 'message' === $t_primary )
+		{
+			return( FALSE );
+		}
+
+		if ( isset( $p_part->parts ) && is_array( $p_part->parts ) )
+		{
+			foreach ( $p_part->parts as $t_child )
+			{
+				if ( $this->has_calendar_part( $t_child ) )
+				{
+					return( TRUE );
+				}
+			}
+		}
+
+		return( FALSE );
 	}
 
 	private function parseStructure( &$structure )

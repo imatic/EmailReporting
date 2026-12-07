@@ -155,6 +155,69 @@ class MailParserTest extends TestCase
 		$this->assertStringContainsString( 'Je v prilohe.', $t_note );
 	}
 
+	// ─── calendar messages ───────────────────────────────────────────────────
+
+	/**
+	 * What calendar clients send on their own: the answer to an invitation
+	 * (Outlook and Gmail layouts), an invitation that is the whole email, and an
+	 * inline invitation part without a method parameter.
+	 *
+	 * @dataProvider calendarMessages
+	 */
+	public function test_calendar_message_is_recognised( $p_fixture ): void
+	{
+		$this->assertTrue( $this->parseFixture( $p_fixture )->is_calendar() );
+	}
+
+	public static function calendarMessages(): array
+	{
+		return array(
+			'answer as a body alternative'		=> array( 'calendar_reply_alternative' ),
+			'answer plus application/ics file'	=> array( 'calendar_reply_mixed' ),
+			'email is the calendar object'		=> array( 'calendar_request_single' ),
+			'inline part without a method'		=> array( 'calendar_inline_no_method' ),
+		);
+	}
+
+	/**
+	 * Emails a person wrote must not be taken for calendar messages: an .ics file
+	 * attached by hand, a forwarded invitation, and anything without a calendar.
+	 *
+	 * @dataProvider ordinaryMessages
+	 */
+	public function test_ordinary_email_is_not_a_calendar_message( $p_fixture ): void
+	{
+		$this->assertFalse( $this->parseFixture( $p_fixture )->is_calendar() );
+	}
+
+	public static function ordinaryMessages(): array
+	{
+		return array(
+			'.ics file attached by hand'	=> array( 'calendar_file_attached' ),
+			'forwarded invitation'			=> array( 'calendar_forwarded' ),
+			'other attachment'				=> array( 'multipart_attachment' ),
+			'multipart/alternative'			=> array( 'multipart_alternative' ),
+			'plain text'					=> array( 'plain_trailing_quote' ),
+		);
+	}
+
+	public function test_calendar_message_is_recognised_without_attachment_processing(): void
+	{
+		$t_parser = new ERP_Mail_Parser( array(
+			'parse_html'		=> false,
+			'process_markdown'	=> false,
+			'add_attachments'	=> false,
+			'debug'			=> false,
+			'show_mem_usage'	=> false,
+		) );
+
+		$t_parser->setInputFile( ERP_FIXTURE_PATH . '/calendar_reply_mixed.eml' );
+		$t_parser->parse();
+
+		$this->assertSame( array(), $t_parser->parts() );
+		$this->assertTrue( $t_parser->is_calendar() );
+	}
+
 	// ─── html ────────────────────────────────────────────────────────────────
 
 	public function test_html_body_is_kept_as_html_when_conversion_is_off(): void

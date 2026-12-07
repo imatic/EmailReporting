@@ -20,6 +20,7 @@ class EmailToNoteTest extends ERPIntegrationCase
 		// The configuration the bug was reported against.
 		$this->setPluginConfig( array(
 			'mail_add_bugnotes'			=> ON,
+			'mail_ignore_calendar'		=> ON,
 			'mail_remove_replies'		=> ON,
 			'mail_strip_signature'		=> ON,
 			'mail_save_from'			=> OFF,
@@ -152,6 +153,46 @@ class EmailToNoteTest extends ERPIntegrationCase
 		$this->processEmail( $this->buildEmail( $t_bug_id, "Odpoveď, ktorá nemá vzniknúť.\n" ) );
 
 		$this->assertSame( 0, $this->noteCount( $t_bug_id ) );
+	}
+
+	# ─── calendar messages ───────────────────────────────────────────────────
+
+	public function test_calendar_answer_adds_no_note(): void
+	{
+		$t_bug_id = $this->createIssue();
+
+		// What a calendar client sends when the invited person clicks "Accept".
+		$t_raw = $this->retargetSubject( $this->fixture( 'calendar_reply_mixed' ), $t_bug_id );
+
+		$this->processEmail( $t_raw );
+
+		$this->assertSame( 0, $this->noteCount( $t_bug_id ) );
+		$this->assertSame( 0, $this->attachmentCount( $t_bug_id ) );
+		$this->assertStringContainsString( 'calendar message', $this->processOutput );
+	}
+
+	public function test_calendar_answer_is_processed_when_the_option_is_off(): void
+	{
+		$this->setPluginConfig( array( 'mail_ignore_calendar' => OFF ) );
+
+		$t_bug_id = $this->createIssue();
+
+		$t_raw = $this->retargetSubject( $this->fixture( 'calendar_reply_mixed' ), $t_bug_id );
+
+		$this->processEmail( $t_raw );
+
+		$this->assertSame( 1, $this->noteCount( $t_bug_id ) );
+	}
+
+	public function test_email_with_an_ics_file_attached_by_hand_is_processed(): void
+	{
+		$t_bug_id = $this->createIssue();
+
+		$t_raw = $this->retargetSubject( $this->fixture( 'calendar_file_attached' ), $t_bug_id );
+
+		$this->processEmail( $t_raw );
+
+		$this->assertStringContainsString( 'Termin posielam v prilohe.', $this->lastNoteText( $t_bug_id ) );
 	}
 
 	# ─── the note lands on the right issue ───────────────────────────────────

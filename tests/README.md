@@ -94,7 +94,8 @@ Premenné: `ERP_GREENMAIL_HOST` (default `127.0.0.1`), `ERP_GREENMAIL_IMAP_PORT`
   Vie sa aj pozrieť, čo v mailboxe zostalo.
 - `tests/fixtures/*.eml` — kompletné maily: quoted-printable, 8bit UTF-8,
   ISO-8859-2, windows-1250, multipart/alternative, multipart s prílohou,
-  text/html s `<blockquote>`.
+  text/html s `<blockquote>`, kalendárové správy (`calendar_*`: odpoveď na
+  pozvánku, pozvánka, ručne priložený `.ics`, preposlaná pozvánka).
 
 ## Poznámky
 

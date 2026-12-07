@@ -1,0 +1,36 @@
+Return-Path: <matej.brodziansky@imatic.cz>
+From: Matej Brodziansky <matej.brodziansky@imatic.cz>
+To: mantis@imatic.cz
+Subject: Accepted: [Test Project 0001234]: odpoved z mailu
+Date: Tue, 1 Sep 2026 09:25:00 +0200
+Message-ID: <calendar-reply-alt@imatic.cz>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="ALT42"
+
+--ALT42
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Matej Brodziansky prijal pozvanku.
+
+--ALT42
+Content-Type: text/calendar; charset="utf-8"; method=REPLY
+Content-Transfer-Encoding: 8bit
+
+BEGIN:VCALENDAR
+PRODID:-//Example//Calendar//EN
+VERSION:2.0
+METHOD:REPLY
+BEGIN:VEVENT
+UID:crt-17-crt@mantis.example.com
+SEQUENCE:0
+DTSTAMP:20260901T072500Z
+DTSTART;VALUE=DATE:20260904
+DTEND;VALUE=DATE:20260905
+SUMMARY:CRT: 0001234 odpoved z mailu
+ORGANIZER:mailto:mantis@imatic.cz
+ATTENDEE;PARTSTAT=ACCEPTED;CN="Matej Brodziansky":mailto:matej.brodziansky@imatic.cz
+END:VEVENT
+END:VCALENDAR
+
+--ALT42--

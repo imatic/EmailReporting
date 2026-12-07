@@ -19,6 +19,7 @@ Changelog:
 	- IMAP performance optimization (Daveid #25701)
 	- Add permission checks for issues, notes and attachments
 	- Add functionality to ignore auto-reply emails
+	- Add functionality to ignore calendar emails (invitations and the answers to them)
 	- Changed default max body length from 65535 to 60000 because of issues with email table
 	- Link notes and attachments
 	- Default Due Dates are now reflected in newly created bugs (hnuestedt)

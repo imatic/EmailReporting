@@ -19,6 +19,7 @@ changes and is the file that will conflict.
 | `print_category_option_list()` argument | `core/config_api.php` | The mailbox category was passed as an array, so a mailbox with no category yet failed with `ERROR_CATEGORY_NOT_FOUND` (#1502). |
 | `gpc_get_string_array()` default | `pages/manage_mailbox_edit.php` | MantisBT 2.28 types the default as `array`, so upstream's `NULL` marker is a `TypeError` and the mailbox cannot be saved. |
 | `EVENT_ERP_DESCRIPTION` chain value | `core/mail_api.php` | The params array was passed as the chain value. With no listener registered `event_type_chain()` returns its input unchanged, so the array leaked into `bugnote_add()`. Only reproducible with no plugin listening. |
+| Calendar emails ignored (`mail_ignore_calendar`, default ON) | `EmailReporting.php`, `core/Mail/Parser.php`, `core/mail_api.php`, config page | Calendar clients answer an invitation (e.g. the ones ImaticCrt sends) with an email of their own, and every such answer became an issue or a note. An email with a `text/calendar` part that has a `method` parameter, or that is not an attachment, is logged as `IGNORED / Calendar message` and skipped. An `.ics` file attached by hand and a forwarded invitation are still processed. |
 | `mail_delete` honoured on IMAP | `core/mail_api.php` | `deleteMsg()` ran unconditionally; only the expunge was gated. Mail was flagged `\Deleted` even with `mail_delete` off. |
 
 ## Project routing by recipient address

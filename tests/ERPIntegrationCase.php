@@ -105,6 +105,7 @@ abstract class ERPIntegrationCase extends TestCase
 		self::backupConfig( array(
 			'mail_add_bugnotes',
 			'mail_add_bug_reports',
+			'mail_ignore_calendar',
 			'mail_remove_replies',
 			'mail_strip_signature',
 			'mail_parse_html',
